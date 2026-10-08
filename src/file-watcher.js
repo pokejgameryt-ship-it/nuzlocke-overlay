@@ -314,14 +314,18 @@ if (isFangame) {
           this.retryCounts.delete(projectId);
         }
 
-        const absStylePath = path.resolve(spritesRoot, spriteStylePath);
+        const liveCfg = this.watchConfigs.get(projectId);
+        const curStyle = (liveCfg && liveCfg.spriteStyle) || spriteStyle;
+        const curStylePath = (liveCfg && liveCfg.spriteStylePath) || spriteStylePath;
+        const curRoot = (liveCfg && liveCfg.spritesRoot) || spritesRoot;
+        const absStylePath = path.resolve(curRoot, curStylePath);
         let resolvedTeam = team.map(pokemon => {
           if (!pokemon || !pokemon.speciesId) return null;
           const spriteUrl = resolveSprite(absStylePath, pokemon.speciesId, {
             form: pokemon.form,
             shiny: pokemon.isShiny,
-            spritesRoot: spritesRoot,
-            styleId: spriteStyle
+            spritesRoot: curRoot,
+            styleId: curStyle
           });
           return { ...pokemon, spriteUrl };
         }).filter(Boolean);
@@ -329,8 +333,8 @@ if (isFangame) {
         const phConfig = this.placeholderConfigs.get(projectId);
         if (phConfig && phConfig.usePlaceholder && resolvedTeam.length < 6) {
           const placeholderUrl = resolveSprite(absStylePath, 0, {
-            spritesRoot: spritesRoot,
-            styleId: spriteStyle
+            spritesRoot: curRoot,
+            styleId: curStyle
           });
 
           if (placeholderUrl) {
@@ -493,6 +497,52 @@ if (isFangame) {
     if (cfg.onTeamChange && !this.stoppedProjects.has(projectId)) {
       Logger.info('Watcher', `Style change: notifying renderer for ${projectId}`);
       cfg.onTeamChange(projectId, reresolved, null);
+    }
+  }
+
+  updatePlaceholder(projectId, usePlaceholder) {
+    const cfg = this.watchConfigs.get(projectId);
+    const cached = this.projectData.get(projectId);
+    if (!cached || cached.length === 0) return;
+    Logger.info('Watcher', `updatePlaceholder for ${projectId}: usePlaceholder=${usePlaceholder} cachedLen=${cached.length}`);
+
+    const real = cached.filter(p => p && !p.isPlaceholder && p.speciesId !== 0);
+    let team = real.slice();
+
+    if (usePlaceholder && team.length < 6) {
+      const root = (cfg && cfg.spritesRoot) || '';
+      const absStylePath = path.resolve(root, (cfg && cfg.spriteStylePath) || '');
+      const placeholderUrl = resolveSprite(absStylePath, 0, {
+        spritesRoot: root,
+        styleId: cfg && cfg.spriteStyle
+      });
+      if (placeholderUrl) {
+        while (team.length < 6) {
+          team.push({
+            speciesId: 0,
+            nickname: '',
+            isShiny: false,
+            level: 0,
+            form: 0,
+            isPlaceholder: true,
+            spriteUrl: placeholderUrl
+          });
+        }
+      }
+    }
+
+    this.projectData.set(projectId, team);
+
+    if (cfg) {
+      const clients = cfg.sseClients?.get(projectId) || new Set();
+      const eventData = JSON.stringify({ team });
+      Logger.info('Watcher', `Placeholder change: sending SSE to ${clients.size} clients for ${projectId}`);
+      for (const client of clients) {
+        client.write(`data: ${eventData}\n\n`);
+      }
+      if (cfg.onTeamChange && !this.stoppedProjects.has(projectId)) {
+        cfg.onTeamChange(projectId, team, null);
+      }
     }
   }
 }

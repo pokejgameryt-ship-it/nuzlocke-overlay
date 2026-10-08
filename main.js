@@ -472,6 +472,9 @@ ipcMain.handle('update-project', (event, id, data) => {
       && (oldProject.spriteStyle !== updated.spriteStyle
         || oldProject.spriteStylePath !== updated.spriteStylePath);
 
+    const placeholderChanged = oldProject
+      && !!oldProject.usePlaceholder !== !!updated.usePlaceholder;
+
     if (watcherConfigChanged) {
       fileWatcher.stopWatching(id);
       if (updated.inputMode !== 'manual' && updated.savePath) {
@@ -488,6 +491,10 @@ ipcMain.handle('update-project', (event, id, data) => {
         dbgWrite(`update-project: style CHANGED, re-resolving sprites for ${id}`);
         fileWatcher.updateStyle(id, updated.spriteStyle, updated.spriteStylePath, SPRITES_ROOT);
       }
+    }
+    if (placeholderChanged && updated.inputMode !== 'manual') {
+      dbgWrite(`update-project: placeholder CHANGED to ${updated.usePlaceholder}, re-applying for ${id}`);
+      fileWatcher.updatePlaceholder(id, !!updated.usePlaceholder);
     }
     const clients = sseClients.get(id) || new Set();
     for (const client of clients) {
