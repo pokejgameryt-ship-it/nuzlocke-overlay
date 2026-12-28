@@ -2,6 +2,24 @@
 
 Copia optimizada de Nuzlocke Overlay con el backend reescrito en **Rust** y empaquetado con **Tauri 2** (WebView2) en lugar de Electron. Reutiliza la misma UI HTML/CSS/JS (`app/`), el mismo overlay para OBS (`public/`) y el mismo sidecar de PKHeX (.NET 8). La app Electron sigue disponible y coexiste con esta.
 
+### Nuevas funciones
+- **Edición Rust + Tauri 2 (`NuzlockeOverlayRUST`)**: navegador de overlay HTTP + SSE (axum), parser nativo Gen 1–9, motor de sprites, watcher de saves y sidecar PKHeX .NET 8, con los mismos 53 comandos que la app Electron.
+- **Gran ahorro de recursos**: en bandeja pasa de 365,5 MB / 222,2 MB privada / 20,38 % CPU (4 procesos) a 36,9 MB / 13,9 MB privada / 0 % CPU (1 proceso). Con la ventana abierta, 358,6 MB WS / 121,4 MB privada / 0,01 % CPU.
+- **Watcher por eventos del sistema** (`ReadDirectoryChangesW`) en lugar de polling: CPU en reposo 0 %.
+- **Dedupe por hash SHA-256 del save**: si el contenido no cambia no se parsea ni se lanza `dotnet` ni se envía SSE.
+- **Índice perezoso de sprites**: solo se leen las carpetas necesarias, una vez; resolución cacheada y solo para los 6 Pokémon del equipo. El overlay solo reasigna `img.src` cuando cambia la URL.
+- **Ventana liberada al cerrar a bandeja**: se destruye la WebView2 (el estado vive en Rust) y se recrea al abrir; 0 % GPU en bandeja y UI con render por software.
+- **Instalador NSIS propio** `NuzlockeOverlayRUST` con detección/descarga de .NET 8, accesos directos en Escritorio y Menú Inicio, y desinstalador.
+- Comparte proyectos, settings y sprites con la versión Electron en `%APPDATA%\nuzlocke-overlay`.
+
+### Correcciones
+- Eliminado el polling de chokidar que consumía ~80 % de un núcleo en reposo (y ~3 núcleos en Electron).
+- Eliminado el falso error `TIMEOUT - killing dotnet process` de PKHeX: ahora el timeout de 30 s solo actúa si el proceso no termina.
+- Eliminados los logs DEBUG por sprite y la escritura síncrona de dos archivos por línea de log.
+- Evitadas recargas y re-decodificaciones de sprites en OBS cuando el equipo no cambia (diff de equipo + caché inmutable de sprites).
+- El cambio de estilo y el checkbox "Rellenar huecos" se aplican al instante y el estilo ya no revierte en el siguiente parseo.
+- Sustituidos los diálogos nativos `confirm()`/`alert()` de la webview por modales de la app para evitar un bucle de CPU en WebView2.
+
 ### 📊 Comparativa de uso de recursos (medido)
 
 Escenario idéntico en ambos casos: Windows 11, 16 hilos lógicos, tus 6 proyectos reales, tus sprites (2,19 GB, 78.746 archivos) y tus saves reales. Scripts de medición incluidos en el repo (`scripts/measure-rust-real.ps1`, `scripts/measure-electron-real.ps1`, `scripts/measure-resources.ps1`).

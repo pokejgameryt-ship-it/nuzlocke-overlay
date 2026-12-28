@@ -170,6 +170,21 @@ Notas honestas:
 - `PKHeX` sigue ejecutándose como sidecar .NET 8 (requisito); se lanza solo cuando
   el save cambia realmente.
 
+## Notificaciones de actualización
+Las versiones antiguas (Electron, sin cambios) y la versión Rust comprueban
+`https://api.github.com/repos/pokejgameryt-ship-it/nuzlocke-overlay/releases`:
+- Toman la primera release **no-prerelease** (`!r.prerelease`) y la comparan con su
+  versión (ignorando el sufijo pre-release).
+- Por eso la release `v2.0.1-beta.1` se publicó como release normal (no
+  pre-release): así todas las versiones anteriores ven el aviso "nueva versión
+  disponible" automáticamente, sin modificar su código, y `/releases/latest`
+  devuelve `v2.0.1-beta.1`.
+- El popup de la app parsea las secciones `### Nuevas funciones` y
+  `### Correcciones` (además del aviso de versión nueva); el resto de las notas
+  se ve íntegro en GitHub.
+- El botón de actualizar descarga el asset `.exe` cuyo nombre contiene `Setup`
+  (`NuzlockeOverlayRUST-Setup-2.0.1-beta.1.exe`) y lo abre.
+
 ## Diferencias intencionadas respecto a Electron
 
 - `app/app.js`: los `confirm()`/`alert()` nativos de la webview se sustituyeron por
