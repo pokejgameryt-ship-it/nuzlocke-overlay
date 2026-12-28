@@ -106,7 +106,9 @@ npm run oracle:sprites
 
 # Build del instalador NSIS
 npm run build:rust
-# salida: src-tauri/target/release/bundle/nsis/Nuzlocke Overlay_<version>_x64-setup.exe
+# salida: src-tauri/target/release/bundle/nsis/NuzlockeOverlayRUST_<version>_x64-setup.exe
+# Instalación por defecto: %LOCALAPPDATA%\NuzlockeOverlayRUST
+# (accesos directos NuzlockeOverlayRUST en Escritorio y Menú Inicio)
 
 # Medición de recursos (Rust y línea base Electron)
 npm run measure:rust
