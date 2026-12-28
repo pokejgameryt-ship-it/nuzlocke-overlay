@@ -64,7 +64,7 @@ async fn core_engine_smoke() {
     fs::copy(rr_src, &save_path).unwrap();
 
     let paths = make_test_paths(root, &sprites_root);
-    let state = AppState::new_with_paths(paths, "2.0.0-beta.1");
+    let state = AppState::new_with_paths(paths, "2.0.1-beta.1");
 
     // Bind overlay server on an ephemeral port
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -263,7 +263,7 @@ async fn manual_team_flow_and_placeholders() {
     create_fake_style(&sprites_root, "Test Style", &["025.png", "000.png"]);
 
     let paths = make_test_paths(root, &sprites_root);
-    let state: Arc<AppState> = AppState::new_with_paths(paths, "2.0.0-beta.1");
+    let state: Arc<AppState> = AppState::new_with_paths(paths, "2.0.1-beta.1");
 
     let project = state.projects.create(&json!({
         "name": "Manual Test",

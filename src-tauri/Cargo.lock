@@ -2549,7 +2549,7 @@ dependencies = [
 
 [[package]]
 name = "nuzlocke-overlay"
-version = "2.0.0-beta.1"
+version = "2.0.1-beta.1"
 dependencies = [
  "axum",
  "chrono",
