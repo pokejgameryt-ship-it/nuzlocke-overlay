@@ -11,7 +11,14 @@
     "build:win": "electron-builder --win nsis",
     "build:mac": "electron-builder --mac dir",
     "build:linux": "electron-builder --linux dir",
-    "setup": "npm install && electron-builder --win nsis"
+    "setup": "npm install && electron-builder --win nsis",
+    "gen:rust-data": "node scripts/gen-rust-data.js",
+    "oracle:sprites": "node scripts/oracle-sprites.js",
+    "build:rust": "tauri build",
+    "dev:rust": "tauri dev",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml -- --test-threads=1",
+    "measure:rust": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/measure-rust-real.ps1",
+    "measure:electron": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/measure-electron-real.ps1"
   },
   "build": {
     "appId": "com.nuzlocke.overlay",
@@ -82,6 +89,7 @@
     "extract-zip": "^2.0.1"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "electron": "^28.0.0",
     "electron-builder": "^24.9.1"
   }

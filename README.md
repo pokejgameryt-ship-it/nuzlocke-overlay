@@ -30,6 +30,8 @@ Pensada para streamers de Twitch/YouTube que hacen Nuzlocke runs y quieren mostr
 
 El motor de lectura usa **PKHeX** (la biblioteca estándar de la comunidad Pokemon) vía .NET 8.0, con un parser nativo como respaldo solo si .NET no está disponible.
 
+> **Edición Rust + Tauri 2 (optimizada)**: hay una copia optimizada con el backend en Rust y Tauri 2 en `src-tauri/`, reutilizando esta misma UI y el overlay. Compila con `npm run build:rust` y los tests con `npm run test:rust`. Documentación completa (arquitectura, paridad con la versión JS, mediciones de RAM/CPU/GPU): [`docs/RUST_PORT.md`](docs/RUST_PORT.md).
+
 ---
 
 ## Instalación (30 segundos)

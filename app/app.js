@@ -65,6 +65,30 @@
     });
   }
 
+  // In-window alert (avoids native WebView2 dialogs, which spin Tauri's event loop)
+  function showAlert(title, message) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById('confirmOverlay');
+      const cancelBtn = document.getElementById('confirmCancel');
+      const okBtn = document.getElementById('confirmOk');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      cancelBtn.style.display = 'none';
+      overlay.style.display = 'flex';
+      function cleanup() {
+        overlay.style.display = 'none';
+        cancelBtn.style.display = '';
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+        resolve(true);
+      }
+      function onOk() { cleanup(); }
+      function onCancel() { cleanup(); }
+      okBtn.addEventListener('click', onOk);
+      cancelBtn.addEventListener('click', onCancel);
+    });
+  }
+
   function cloneSlots() {
     const project = projects.find(p => p.id === currentId);
     if (!project) return null;
@@ -490,7 +514,7 @@
               e.preventDefault();
               e.stopPropagation();
               dropdown.style.display = 'none';
-              if (confirm((t('confirmDeleteFakemon') || '¿Eliminar Fakemon') + ` ${f.name}?`)) {
+              if (await showConfirm(t('confirmDeleteFakemon') || '¿Eliminar Fakemon', `${f.name}?`)) {
                 await window.api.deleteFakemon(f.id);
                 if (entry.speciesId === f.id) {
                   project.manualTeam[i].speciesId = -1;
@@ -1994,11 +2018,11 @@
         btn.classList.remove('active');
         sel.style.display = 'none';
         if (err.name === 'NotAllowedError') {
-          alert('Permiso de camara denegado. Permite el acceso en la configuracion del navegador.');
+          showAlert('Nuzlocke Overlay', 'Permiso de camara denegado. Permite el acceso en la configuracion del navegador.');
         } else if (err.name === 'NotFoundError') {
-          alert('No se encontro ninguna camara. Verifica que OBS Virtual Camera este instalado y corriendo.');
+          showAlert('Nuzlocke Overlay', 'No se encontro ninguna camara. Verifica que OBS Virtual Camera este instalado y corriendo.');
         } else if (err.name === 'OverconstrainedError') {
-          alert('La camara no soporta la resolucion solicitada (1920x1080).');
+          showAlert('Nuzlocke Overlay', 'La camara no soporta la resolucion solicitada (1920x1080).');
         }
       }
     }
@@ -2138,7 +2162,7 @@
     $('#settingsExportLogs').addEventListener('click', async () => {
       const result = await window.api.exportDiagnosticZip();
       if (result) {
-        alert(`Logs exportados a:\n${result.path}\n\nTamano: ${(result.size / 1024).toFixed(1)} KB`);
+        showAlert('Nuzlocke Overlay', `Logs exportados a:\n${result.path}\n\nTamano: ${(result.size / 1024).toFixed(1)} KB`);
       }
     });
 
@@ -2150,7 +2174,7 @@
         const body = encodeURIComponent(`## Descripcion\n描述描述描述\n\n## Logs\nEl archivo ZIP adjunto contiene los logs de diagnostico.\n\nRuta del ZIP: \`${result.path}\`\nTamano: ${(result.size / 1024).toFixed(1)} KB`);
         const url = `https://github.com/pokejgameryt-ship-it/nuzlocke-overlay/issues/new?title=${title}&body=${body}`;
         window.api.openExternal(url);
-        alert(`Logs exportados a:\n${result.path}\n\nSe abrio GitHub para enviar los logs. Adjunta el ZIP al issue.`);
+        showAlert('Nuzlocke Overlay', `Logs exportados a:\n${result.path}\n\nSe abrio GitHub para enviar los logs. Adjunta el ZIP al issue.`);
       }
     });
 
@@ -2908,7 +2932,8 @@
         const settings = await window.api.getSettings();
         if (settings.downloadMode !== 'manual') {
           const t = window.t || ((k) => k);
-          if (confirm(t('downloadDesc') || 'Sprites not found. Download from Google Drive?')) {
+          const proceed = await showConfirm('Nuzlocke Overlay', t('downloadDesc') || 'Sprites not found. Download from Google Drive?');
+          if (proceed) {
             startDownloadRecursos();
             return;
           }

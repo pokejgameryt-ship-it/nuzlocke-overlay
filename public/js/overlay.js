@@ -191,6 +191,19 @@
     textEl.style.fontSize = bestSize + 'px';
   }
 
+  // Only touch img.src when the URL actually changes, otherwise the browser
+  // reloads and re-decodes the image on every team update (CPU/GPU churn in OBS).
+  function setSpriteSrc(img, url) {
+    var next = url || '';
+    if (img.dataset.src === next) return;
+    img.dataset.src = next;
+    if (next) {
+      img.src = next;
+    } else {
+      img.removeAttribute('src');
+    }
+  }
+
   function updateTeam(team) {
     if (!team || slots.length === 0) return;
 
@@ -199,7 +212,7 @@
       var slot = slots[i];
 
       if (pokemon && pokemon.spriteUrl) {
-        slot.img.src = pokemon.spriteUrl;
+        setSpriteSrc(slot.img, pokemon.spriteUrl);
         slot.element.classList.add('active');
         slot.img.alt = pokemon.nickname || pokemon.speciesId.toString();
 
@@ -218,7 +231,7 @@
         }
       } else {
         slot.element.classList.remove('active');
-        slot.img.src = '';
+        setSpriteSrc(slot.img, '');
         slot.nickname.textContent = '';
         if (nicknameSlotEls[i]) {
           nicknameSlotEls[i].element.classList.remove('active');
@@ -229,7 +242,7 @@
 
     for (var i = team.length; i < slots.length; i++) {
       slots[i].element.classList.remove('active');
-      slots[i].img.src = '';
+      setSpriteSrc(slots[i].img, '');
       slots[i].nickname.textContent = '';
       if (nicknameSlotEls[i]) {
         nicknameSlotEls[i].element.classList.remove('active');
